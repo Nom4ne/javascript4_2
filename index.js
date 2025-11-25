@@ -1,14 +1,15 @@
 // ======== IMPORTY ========
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
 
 // ======== MIDDLEWARE ========
 app.use(express.json());
-app.use(cors()); // ✅ Obsługa CORS dla FE
+app.use(cors());
 
-// ======== DANE ========
+// ======== DANE ========z
 let categories = ["funnyJoke", "lameJoke"];
 
 let funnyJoke = [
@@ -100,12 +101,11 @@ app.get("/jokebook/random", (req, res) => {
   res.json(random);
 });
 
-// Health-check
 app.get("/", (req, res) => {
-  res.json({ message: "JokeBook API running with CORS!" });
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
 // ======== START SERWERA ========
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
 });
