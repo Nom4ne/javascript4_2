@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>JokeBook FE</title>
+</head>
+<body>
+  <h1>JokeBook FE</h1>
+
+  <button id="btnCategories">Pobierz kategorie</button>
+  <div id="categories"></div>
+
+  <br><br>
+
+  <input type="text" id="categoryInput" placeholder="Podaj kategorię">
+  <button id="btnRandomJoke">Losowy żart z kategorii</button>
+  <div id="joke"></div>
+
+  <script>
+    const baseURL = "https://[TWÓJ-REPLIT-URL]"; // np. https://myproject.username.repl.co
+
+    // Pobranie kategorii
+    document.getElementById("btnCategories").addEventListener("click", async () => {
+      try {
+        const res = await fetch(`${baseURL}/jokebook/categories`);
+        const data = await res.json();
+        document.getElementById("categories").innerText = data.categories.join(", ");
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    // Pobranie losowego żartu z podanej kategorii
+    document.getElementById("btnRandomJoke").addEventListener("click", async () => {
+      const category = document.getElementById("categoryInput").value.trim();
+      if (!category) return alert("Podaj kategorię!");
+      try {
+        const res = await fetch(`${baseURL}/jokebook/joke/${category}`);
+        const data = await res.json();
+        if (data.error) {
+          document.getElementById("joke").innerText = data.error;
+        } else {
+          document.getElementById("joke").innerText = `${data.joke} → ${data.response}`;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
