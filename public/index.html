@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>JokeBook</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+      }
+      input, button {
+        padding: 10px;
+        margin: 5px 0;
+      }
+      #result, #categoriesList {
+        margin-top: 20px;
+        font-size: 18px;
+      }
+      .jokeBox {
+        padding: 10px;
+        background: #f0f0f0;
+        margin-top: 10px;
+        border-radius: 5px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>JokeBook – Frontend</h1>
+
+    <hr />
+
+    <!-- Pobieranie kategorii -->
+    <h2>Kategorie</h2>
+    <button id="btnGetCategories">Pobierz kategorie</button>
+    <div id="categoriesList"></div>
+
+    <hr />
+
+    <!-- Losowy żart z kategorii -->
+    <h2>Losowy żart z kategorii</h2>
+    <input type="text" id="categoryInput" placeholder="np. funnyJoke" />
+    <button id="btnGetJoke">Pobierz żart</button>
+    <div id="result"></div>
+
+    <hr />
+
+    <!-- Dodawanie żartu -->
+    <h2>Dodaj nowy żart</h2>
+    <input type="text" id="addCategory" placeholder="Kategoria (funnyJoke/lameJoke)" /><br />
+    <input type="text" id="addJoke" placeholder="Treść żartu" /><br />
+    <input type="text" id="addResponse" placeholder="Puenta" /><br />
+    <button id="btnAddJoke">Dodaj żart</button>
+    <div id="addResult"></div>
+
+    <hr />
+
+    <!-- Losowy żart z całej bazy -->
+    <h2>Losowy żart (wszystkie)</h2>
+    <button id="btnRandomAll">Losuj żart</button>
+    <div id="randomAll"></div>
+
+    <script>
+      const baseURL = ""; 
+      // pusty string → działa automatycznie na tym samym serwerze (Express + frontend)
+      // np. https://twoj-repl.replit.dev/
+
+      // --- Pobieranie kategorii ---
+      document.getElementById("btnGetCategories").addEventListener("click", async () => {
+        const res = await fetch(`${baseURL}/jokebook/categories`);
+        const data = await res.json();
+        document.getElementById("categoriesList").innerHTML =
+          "<b>Dostępne kategorie:</b> " + data.categories.join(", ");
+      });
+
+      // --- Losowy żart z kategorii ---
+      document.getElementById("btnGetJoke").addEventListener("click", async () => {
+        const cat = document.getElementById("categoryInput").value;
+
+        if (!cat) return alert("Podaj kategorię!");
+
+        const res = await fetch(`${baseURL}/jokebook/joke/${cat}`);
+        const data = await res.json();
+
+        if (data.error) {
+          document.getElementById("result").innerHTML = `<span style="color:red">${data.error}</span>`;
+          return;
+        }
+
+        document.getElementById("result").innerHTML = `
+          <div class="jokeBox">
+            <b>${data.joke}</b><br>
+            → ${data.response}
+          </div>`;
+      });
+
+      // --- Dodawanie żartu ---
+      document.getElementById("btnAddJoke").addEventListener("click", async () => {
+        const category = document.getElementById("addCategory").value;
+        const joke = document.getElementById("addJoke").value;
+        const response = document.getElementById("addResponse").value;
+
+        if (!category || !joke || !response) {
+          alert("Wypełnij wszystkie pola!");
+          return;
+        }
+
+        const res = await fetch(`${baseURL}/jokebook/joke/${category}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ joke, response }),
+        });
+
+        const data = await res.json();
+
+        document.getElementById("addResult").innerHTML = JSON.stringify(data, null, 2);
+      });
+
+      // --- Losowy żart z całej bazy ---
+      document.getElementById("btnRandomAll").addEventListener("click", async () => {
+        const res = await fetch(`${baseURL}/jokebook/random`);
+        const data = await res.json();
+
+        document.getElementById("randomAll").innerHTML = `
+          <div class="jokeBox">
+            <b>${data.joke}</b><br>
+            → ${data.response}
+          </div>`;
+      });
+    </script>
+  </body>
+</html>
